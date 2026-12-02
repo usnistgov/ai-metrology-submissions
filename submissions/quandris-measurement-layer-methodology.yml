@@ -1,0 +1,59 @@
+schema_version: "1.0"
+name: "Quandris Measurement Layer (QML) Methodology"
+applied_definition: >-
+  The Quandris Measurement Layer (QML) is an independent, model-agnostic
+  measurement instrument that complements accuracy and other performance
+  evaluations. It measures information relationships associated with submitted
+  answers: how those relationships influence measured results, how their
+  contributions compare, how results relate to defined decision boundaries, and
+  whether expected information is present. QML is built on Geometrical
+  Information Processing Space (GIPS). GIPS represents records and their
+  associated metrics as Information Forms projected into GIPS. Information
+  Circuits declare how records are organized into relationship groups and
+  specify the Information Forces and operations applied to those groups.
+  Information Forces act on eligible Information Forms through selected metric
+  types and values.
+
+  To demonstrate how these measurements work together in practice, the study
+  applies QML to four submitted Titanic survival solutions from the Titanic
+  leaderboard. The measurement baseline is established from the known survival
+  and death outcomes in the training data. The study compares the four solutions
+  across nine declared passenger-relationship circuits and measures the same
+  418 matched passengers against the calibrated baseline. It shows how QML can
+  reveal differences among candidate answers across passenger relationships
+  that a leaderboard score alone does not. The report presents the conceptual
+  framework, measurement procedure, definitions, calculations, results,
+  limitations, and materials needed to reproduce the study.
+submitter_organizations:
+  - "Quandris Inc."
+contact_email: "info@quandris.com"
+references:
+  - "Brader, L. (2026). Quandris Lens Titanic Measurement Analysis (Version 1.0). Quandris Inc. https://doi.org/10.5281/zenodo.24541224"
+implementation_resources:
+  - "https://quandris.com/titanic-measurement-analysis-report/"
+  - "https://doi.org/10.5281/zenodo.24541224"
+  - "https://github.com/QuandrisInc/TitanicMeasurement"
+primary_tevv_application:
+  - "Tabular Data Benchmark Evaluation"
+object_of_measurement:
+  - "model"
+model_specificity: "model agnostic"
+modality:
+  - "structured data"
+usage_details: >-
+  The study used QML to compare submitted model answers within explicitly
+  declared information-relationship groups and against a defined baseline. The
+  QML interpreted position, force contribution, and boundary & completeness
+  readings as connected measurements produced by the same method. In the
+  Titanic study, the circuits expose where candidate answers differ within
+  passenger relationships, while conventional leaderboard accuracy remains a
+  separate performance measure. The full report is the primary source for the
+  QML context and instructions for interpreting the study.
+known_failure_modes: >-
+  These findings are specific to the Information Circuits, selected metrics,
+  calibration procedure, baseline, and implementation used in the Titanic
+  study. Within that scope, the study provides descriptive comparisons of four
+  candidate solutions. Further work can examine the method across other
+  domains, conduct controlled sensitivity testing, characterize measurement
+  resolution and sensitivity, and investigate how QML readings relate to
+  leaderboard accuracy.
