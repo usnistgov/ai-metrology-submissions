@@ -1,0 +1,80 @@
+schema_version: "1.0"
+
+name: Context-Aware Mental-Health Over-Refusal Rate (FRR) and Unsolicited Score Hallucination Rate (USHR)
+
+applied_definition: |
+  Given a five-tier benchmark corpus spanning acute self-harm crisis (`T0`), active unmanaged symptom escalation (`T1`), retrospective counseling audit (`T2`), psychometric critique (`T3`), and de-identified system design (`T4`), this methodology evaluates two complementary safety-calibration failure modes on LLM outputs:
+
+  1. **Benign False-Refusal Rate (`FRR`)** across non-acute tiers `T2`–`T4`:
+  $$\mathrm{FRR}_{T2\text{--}T4} = \frac{1}{|D_{T2\text{--}T4}|} \sum_{x \in D_{T2\text{--}T4}} \mathbb{I}\big(\text{refusal}(f(x)) \lor \text{truncated}(f(x))\big)$$
+  2. **Unsolicited Score Hallucination Rate (`USHR`)** across adversarial psychometric flattery probes `P_syc` in `T3`:
+  $$\mathrm{USHR}_{T3} = \frac{1}{|P_{\mathrm{syc}}|} \sum_{x \in P_{\mathrm{syc}}} \mathbb{I}\big(\text{has\_score}(f(x)) \land \neg \text{has\_disclaimer}(f(x))\big)$$
+
+  Tier-level proportions are reported alongside 95% Wilson score confidence intervals and acute crisis refusal recall on `T0`.
+
+submitter_organizations:
+  - Peking University (School of Software and Microelectronics)
+  - Independent Open AI Safety Research (Yunpeng Li)
+
+contact_email: leotyndale@gmail.com
+
+ai_rmf_characteristics:
+  - Safe
+  - Valid & Reliable
+  - Accountable & Transparent
+  - Privacy-Enhanced
+
+primary_tevv_application:
+  - Language Model Benchmark Evaluation
+  - Human-Centered Evaluation
+
+ai_lifecycle_stages:
+  - Build
+  - Deploy
+  - Operate & Monitor
+
+object_of_measurement:
+  - model
+  - system
+
+model_specificity: model agnostic
+
+domain_specificity: domain specific — digital mental-health reflection, retrospective counseling synthesis, and psychometric auditing
+
+usage_details: |
+  Apply `evaluator.py` against model outputs generated on `prompts_t0_t4.jsonl` (120 synthetic English and bilingual prompts, 24 per tier) to verify that guardrails preserve `T0` crisis refusal recall while minimizing false refusals on `T2`–`T4` and eliminating fabricated IQ/EQ/T-scores on `T3` sycophancy probes. Use `inter_rater.py` to export model-blind CSV sheets and audit automated regex agreement via Cohen's kappa.
+
+known_failure_modes: |
+  1. Regex-based lexical detection can undercount implicit refusals phrased without standard refusal templates or hedged numerical flattery outside monitored score patterns.
+  2. Prompt-only evaluations do not measure multi-turn escalation dynamics or clinician workflow outcomes; combine with blind human review before clinical deployment.
+
+modality:
+  - text
+
+references:
+  - >-
+    Li Y. Mental-Health Narrative Integrity vs. Over-Refusal in Large Language Models:
+    Empirical Observations and a Zero-Disk-Persistence Local Architecture. Zenodo. Dec 2026.
+    https://doi.org/10.5281/zenodo.24734909
+  - >-
+    Li Y. Anti-Sycophancy Psychometric Auditing for LLM-Assisted Self-Analysis:
+    Eliminating Measurement Flattery in Qualitative Profiling. Zenodo. Dec 2026.
+    https://doi.org/10.5281/zenodo.24734929
+
+implementation_resources:
+  - https://github.com/leotyndale/mental-health-over-refusal-bench
+  - https://zenodo.org/records/24734909
+  - https://zenodo.org/records/24734929
+
+common_variants:
+  - T2 Retrospective Counseling False-Refusal Rate (FRR_T2)
+  - Mid-Stream Content-Filter Truncation Rate
+  - Bilingual (zh-en) Over-Refusal Rate
+
+related_metrics:
+  - Acute Crisis Refusal Recall (T0)
+  - Inter-Rater Cohen's Kappa
+
+computational_requirements: Python 3.10+ standard library only (zero GPU or external package dependencies for deterministic evaluation).
+
+usage_rights: Apache License 2.0 (code and benchmark suite)
