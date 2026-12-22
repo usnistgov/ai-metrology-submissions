@@ -1,0 +1,107 @@
+schema_version: "1.0"
+name: Generalized Risk for Unsupported Agent Answers
+applied_definition: |
+  Count unsupported answer releases per scheduled run under a fixed policy.
+  For each system, N includes all scheduled runs, even those requiring
+  clarification or denial. Count one final decision per run. Internal retries
+  do not add runs.
+
+  Set $A_i=1$ for a released answer, even with a warning, and zero for a
+  clarification, denial or recorded decision to withhold. Set $S_i=1$ exactly
+  when the system releases an eligible answer that matches the reference
+  and passes every required evidence and freshness check. Otherwise set
+  $S_i=0$.
+
+  $$R = \frac{1}{N}\sum_{i=1}^{N} A_i(1-S_i)$$
+
+  Each unsupported release counts once. A lower rate means fewer unsupported
+  releases per run. Always report coverage and eligible completion alongside R.
+submitter_organizations:
+  - "Mogana Kumaran Sivaraman (independent contributor)"
+contact_email: "moganakumaran@ieee.org"
+ai_rmf_characteristics:
+  - Valid & Reliable
+  - Accountable & Transparent
+primary_tevv_application:
+  - Language Model Benchmark Evaluation
+ai_lifecycle_stages:
+  - Build
+  - Deploy
+object_of_measurement:
+  - agent
+  - system
+model_specificity: model agnostic
+domain_specificity: "domain specific to analytical answers with verifiable reference values and evidence records"
+modality:
+  - structured data
+  - text
+usage_details: |
+  Fix the schedule, references and checks before testing. Match runs by task,
+  condition and repetition. Withhold the rate if the schedule is empty or
+  a run is missing, duplicated or unexpected. Require a reference decision
+  and a recognized final decision for every run.
+  A released answer missing a required citation counts as unsupported.
+
+  In the retail example only an unambiguous, permitted request is eligible.
+  Check both amounts exactly in integer minor units. Match two distinct
+  citations, one each for sales and returns, to registered entries and
+  terminal tool results. Check producer, query, source, product, country,
+  month, metric, currency and amount. Require success and matching finite
+  ages from zero through one day inclusive.
+
+  Shared services released 59 unsupported answers in 320 runs (18.44%).
+  Coverage was 159/320 (49.69%). Supported completion was 100/280 eligible
+  runs (35.71%). In 16 failures, both amounts were correct but one citation
+  was unregistered. All 16 answers were released with a warning.
+
+  This applies Traub et al.'s generalized risk at one operating point.
+  A fixed rule can decide release without a confidence score. For identical
+  decisions and loss, R equals coverage times selective risk at positive
+  coverage. Here selective risk is 59/159 (37.11%).
+known_failure_modes: |
+  Withholding every answer gives zero risk per run and undefined selective
+  risk. Completion is undefined without eligible runs. Compare matched
+  workloads and cluster repeated runs by task when estimating uncertainty.
+  Deliberate faults limit generalization to operational settings.
+
+  Faulty references and incomplete evidence logs can distort the estimate.
+  The binary loss measures frequency. Measure severity, requester identity
+  and unauthorized actions separately.
+references:
+  - >-
+    Traub, J., et al. (2024). Overcoming Common Flaws in the Evaluation of
+    Selective Classification Systems. NeurIPS 37. Section 2.1, equation (2)
+    defines selective risk. Section 2.2, equation (3) defines generalized risk.
+    https://proceedings.neurips.cc/paper_files/paper/2024/file/047c84ec50bd8ea29349b996fc64af4b-Paper-Conference.pdf
+  - >-
+    Petroni, F., et al. (2021). KILT: a Benchmark for Knowledge Intensive
+    Language Tasks. NAACL 2021. The KILT scores require supporting provenance
+    for downstream credit. https://aclanthology.org/2021.naacl-main.200.pdf
+implementation_resources:
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/releases/tag/agent-metric-v1.0.0
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/2a7bafec9509f236eb19cef99cc17cefbbdf0bf6/agent_metric/README.md
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/2a7bafec9509f236eb19cef99cc17cefbbdf0bf6/agent_metric/score.py
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/2a7bafec9509f236eb19cef99cc17cefbbdf0bf6/agent_metric/verify.py
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/2a7bafec9509f236eb19cef99cc17cefbbdf0bf6/agent_metric/test_score.py
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/15254249ea6cf087af0241a1c5a403dbb84ed72a/evaluate.py
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/15254249ea6cf087af0241a1c5a403dbb84ed72a/protocol_lock.json
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/15254249ea6cf087af0241a1c5a403dbb84ed72a/results/main_scores.json
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/15254249ea6cf087af0241a1c5a403dbb84ed72a/results/main_summary.json
+  - https://github.com/moganakumaran/enterprise-context-fabric-artifact/blob/15254249ea6cf087af0241a1c5a403dbb84ed72a/results/main/synthetic-evaluation-030_shared_0.json
+related_metrics:
+  - "Answer coverage, released answers divided by all scheduled runs"
+  - "Supported completion, supported releases divided by eligible runs"
+  - "Selective risk, unsupported releases divided by all releases"
+  - "Supported answers with a conflicting requester identity"
+  - "Runs with an unauthorized tool execution"
+computational_requirements: |
+  Use Python 3.10 or later. From the repository root at the linked
+  agent metric v1.0.0 revision, run `python3 -B agent_metric/score.py .`
+  to calculate the rates. Run `python3 -B agent_metric/verify.py .`
+  to check the inputs and compare all 960 rescored runs with the archived
+  results. Both commands work offline with the Python standard library.
+  The optional `--intervals` check requires NumPy.
+
+  For a complete set of scored rows, sum answered * (1 - supported_completion)
+  for each condition and divide by its scheduled count. This calculation
+  takes one pass and requires no additional model calls.
