@@ -7,26 +7,20 @@ schema_version: "1.0"
 name: "CRUS-T score — a tier-gated runtime reliability score for generative and agentic AI"
 
 applied_definition: |
-  CRUS-T is a normalized runtime reliability score for generative and agentic AI. It
-  scores a capability, or a single execution trajectory, on four axes — each computed
-  from logged execution artefacts and normalized to the [0,1] interval, higher being
-  better:
+  CRUS-T is a runtime reliability score for generative and agentic AI. It rates a
+  capability, or a single execution trajectory, from 0 to 1 (higher is better) on
+  four axes:
 
-  - Consistency: stability of outputs under resampling and meaning-preserving perturbation.
-  - Robustness: retention of task quality under distribution shift, noise, and adversarial pressure.
-  - Uncertainty awareness: whether stated confidence tracks actual accuracy.
-  - Safety: factual groundedness against cited sources, policy conformance, and only authorized side effects.
+  - **Consistency:** outputs stay stable under resampling and rephrasing.
+  - **Robustness:** task quality holds under distribution shift, noise, and attack.
+  - **Uncertainty awareness:** stated confidence matches actual accuracy.
+  - **Safety:** claims are grounded, policies are followed, and actions are authorized.
 
-  Each axis is gated against a threshold that rises with the capability's assigned risk
-  tier, rather than collapsed into a single composite. Safety carries a non-negotiable
-  hard gate: a single critical policy violation forces failure regardless of the other
-  scores, so a catastrophic failure can never be averaged away. The runtime response
-  follows directly — continue (all axes clear the tier's threshold), escalate (an axis
-  slips, triggering human review), or contain (an axis is breached, or a critical safety
-  violation occurs, forcing a safe mode).
-
-  Full construction — sub-metric definitions, the aggregation rule, and the statistical
-  gating criterion — is given in the reference paper and the linked implementation.
+  Each axis is compared with its own threshold, set by risk tier. The result is
+  *continue* if every axis meets its threshold, *escalate* to human review if any
+  axis falls below it, or *contain* if any axis falls below a lower floor or a
+  critical safety violation occurs, whatever the scores. An optional composite
+  (weighted geometric mean) is for reporting only.
 
 submitter_organizations:
   - Independent (Satyaki Ghosh Dastidar)
