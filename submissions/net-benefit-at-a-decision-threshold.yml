@@ -1,0 +1,73 @@
+schema_version: "1.0"
+name: Net Benefit at a Decision Threshold
+applied_definition: |
+  Consider a binary outcome and a rule that takes action when a model's
+  predicted probability is at least t. Specify t in advance, strictly
+  between zero and one. Use N independent test cases with known outcomes.
+  Let TP and FP denote the numbers of true positives and false positives
+  among the cases selected for action. The denominator includes all N
+  cases, including those the rule passes over.
+
+  $$\mathrm{NB}(t)=\frac{\mathrm{TP}(t)}{N}-\frac{\mathrm{FP}(t)}{N}\frac{t}{1-t}$$
+
+  The ratio t/(1-t) expresses the harm of an unnecessary action relative
+  to the net benefit of a warranted action. At the same threshold, higher
+  values of net benefit are better. Never taking action yields zero.
+  Always taking action yields p - (1-p) x t/(1-t), where p is the observed
+  event rate.
+submitter_organizations:
+  - Anshul Gupta (Independent Researcher)
+contact_email: anshulgupta1512@gmail.com
+ai_rmf_characteristics:
+  - Valid & Reliable
+primary_tevv_application:
+  - Tabular Data Benchmark Evaluation
+ai_lifecycle_stages:
+  - Build
+  - Operate & Monitor
+object_of_measurement:
+  - system
+model_specificity: model agnostic
+domain_specificity: domain agnostic
+modality:
+  - structured data
+usage_details: |
+  Choose t before looking at test results, based on the consequences of
+  acting or withholding action. If several thresholds are defensible,
+  compare policies at each one using the same population. Include the
+  alternatives of always and never taking action and, where possible, the
+  current policy. Report TP, FP, the event rate, uncertainty and workload
+  alongside net benefit.
+
+  Suppose an AI system flags reports for review. Independent adjudication
+  establishes which reports contain material errors. If an unnecessary
+  review costs one quarter of the net value of a warranted review, t =
+  0.20. Of 12 fictional reports, three contain errors. The rule flags two
+  of those and three clean reports. Its net benefit is (2 - 3 x 0.25) / 12
+  = 0.1042, compared with 0.0625 for reviewing all and zero for reviewing
+  none. The gain over reviewing all is about 4.17 net true-positive
+  equivalents per 100 reports under these assumptions.
+known_failure_modes: |
+  A rule can have positive net benefit and still perform worse than the
+  current policy. Checking outcomes only for flagged cases can hide missed
+  events and invalidate the comparison. Choosing t after seeing outcomes
+  can overstate performance. Recheck calibration and event prevalence when
+  moving between settings. A single weight can obscure differences in harm
+  across groups. This calculation assumes a representative sample, a
+  common trade-off, no binding capacity limit and no additional
+  policy-specific cost. The score alone cannot establish that taking
+  action improved outcomes.
+references:
+  - "Vickers AJ, Elkin EB. Decision curve analysis: a novel method for evaluating prediction models. Medical Decision Making. 2006, 26(6), 565–574. https://pubmed.ncbi.nlm.nih.gov/17099194/"
+implementation_resources:
+  - https://pypi.org/project/dcurves/
+related_metrics:
+  - Sensitivity and specificity at the same threshold
+  - Proportion of cases selected for action
+  - Calibration slope and intercept
+computational_requirements: |
+  At a single threshold, one pass through the predicted probabilities and
+  observed outcomes suffices. The Python package dcurves includes dca() to
+  compare policies across thresholds. A CPU is sufficient.
+usage_rights: |
+  The referenced Python package dcurves is distributed under Apache-2.0.
